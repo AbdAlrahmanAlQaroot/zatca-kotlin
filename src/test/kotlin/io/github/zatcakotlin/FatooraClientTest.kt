@@ -92,6 +92,15 @@ class FatooraClientTest {
     }
 
     @Test
+    fun complianceInvoiceReadsGatewayQrStatusSpelling() {
+        response = """{"validationResults":{"infoMessages":[],"warningMessages":[],"errorMessages":[],"status":"PASS"},"reportingStatus":null,"clearanceStatus":"CLEARED","qrSellertStatus":"SELLER_OK","qrBuyertStatus":"BUYER_OK"}"""
+        status = 202
+        val r = client.checkComplianceInvoice(creds, submission)
+        assertEquals("SELLER_OK", r.qrSellerStatus)
+        assertEquals("BUYER_OK", r.qrBuyerStatus)
+    }
+
+    @Test
     fun productionCsid() {
         response = """{"requestID":99,"tokenType":"t","dispositionMessage":"ISSUED","binarySecurityToken":"PT","secret":"PS"}"""
         val r = client.requestProductionCsid(creds, "1234")
