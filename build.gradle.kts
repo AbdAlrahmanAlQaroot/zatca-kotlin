@@ -25,5 +25,21 @@ kotlin {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags("sandbox")
+    }
+}
+
+val sandboxTest by tasks.registering(Test::class) {
+    group = "verification"
+    description = "Runs the opt-in ZATCA developer-portal sandbox integration test (network access)"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("sandbox")
+    }
+    systemProperty("zatca.sandbox.out", providers.gradleProperty("zatcaSandboxOut").orElse(layout.buildDirectory.dir("sandbox").get().asFile.path).get())
+    systemProperty("zatca.sandbox.otp", providers.gradleProperty("zatcaSandboxOtp").orElse("123456").get())
+    outputs.upToDateWhen { false }
+    testLogging.showStandardStreams = true
 }
