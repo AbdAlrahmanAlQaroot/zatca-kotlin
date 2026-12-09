@@ -22,7 +22,7 @@ public object InvoiceQr {
             invoiceHash = invoiceHash,
             signature = signature,
             publicKey = cert.subjectPublicKeyInfo.encoded,
-            certificateSignature = cert.signature.bytes,
+            certificateSignature = if (isSimplified(invoiceXml)) cert.signature.bytes else null,
         )
     }
 
@@ -38,6 +38,10 @@ public object InvoiceQr {
         val time = issueTime
         return QrData(sellerName, vatNumber, "${issueDate}T$time", total, vat)
     }
+
+    private fun isSimplified(invoiceXml: ByteArray): Boolean =
+        children(InvoiceHash.parse(invoiceXml).documentElement, CBC_NS, "InvoiceTypeCode")
+            .firstOrNull()?.getAttribute("name")?.startsWith("02") == true
 
     private fun vatTaxTotal(root: Element): Element {
         val totals = children(root, CAC_NS, "TaxTotal")
