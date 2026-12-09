@@ -113,6 +113,98 @@ class InvoiceService(
 - Other properties: `zatca.base-url`, `zatca.language`, `zatca.connect-timeout`, `zatca.timeout`, `zatca.credentials.compliance.*`.
 - Key and certificate files may be PEM or bare Base64.
 
+## MCP server and REST API
+
+`zatca-kotlin-mcp` is a runnable app built on the library. It is not published to Maven Central; build it from this repository. One program, four modes:
+
+- `stdio`: MCP over stdin/stdout, for Claude Code, Claude Desktop, Cursor and other MCP clients (default).
+- `mcp-http`: MCP over Streamable HTTP at `/mcp`.
+- `rest`: plain JSON REST API under `/api/v1`, for non-JVM stacks.
+- `serve`: `mcp-http` and `rest` on one port.
+
+Options: `--host` (default `127.0.0.1`) and `--port` (default `8080`), or `ZATCA_MCP_HOST` and `ZATCA_MCP_PORT`.
+
+### Build
+
+JDK 21:
+
+```
+./gradlew :zatca-kotlin-mcp:installDist
+zatca-kotlin-mcp/build/install/zatca-kotlin-mcp/bin/zatca-kotlin-mcp stdio
+```
+
+Docker (the image runs as a non-root user on a JRE 21 base; the default command is `serve`):
+
+```
+docker build -f zatca-kotlin-mcp/Dockerfile -t zatca-kotlin-mcp .
+docker run --rm -p 8080:8080 zatca-kotlin-mcp
+docker run -i --rm zatca-kotlin-mcp stdio
+```
+
+### Use with Claude Code
+
+```
+claude mcp add zatca -- /path/to/zatca-kotlin-mcp/build/install/zatca-kotlin-mcp/bin/zatca-kotlin-mcp stdio
+claude mcp add zatca -- docker run -i --rm zatca-kotlin-mcp stdio
+claude mcp add --transport http zatca http://127.0.0.1:8080/mcp
+claude mcp add --transport http zatca http://127.0.0.1:8080/mcp --header "X-Api-Key: <your key>"
+```
+
+### Use with Claude Desktop
+
+Add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "zatca": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "zatca-kotlin-mcp", "stdio"]
+    }
+  }
+}
+```
+
+### Tools and endpoints
+
+Every tool is an MCP tool and a REST endpoint (`POST /api/v1/<path>`, JSON body, JSON result). `GET /api/v1/tools` lists them, `GET /health` reports liveness.
+
+- `generate_csr` (`csr`): CSR and private key from EGS configuration.
+- `compute_invoice_hash` (`invoice-hash`): BR-KSA-26 invoice hash, Base64 and hex.
+- `sign_invoice` (`sign`): XAdES signature and QR, with `qrLayout` `STANDARD` (default) or `SDK_3_0_8`.
+- `build_qr` (`qr/build`) and `decode_qr` (`qr/decode`): QR TLV.
+- `fatoora_compliance_csid` (`fatoora/compliance-csid`), `fatoora_check_compliance_invoice` (`fatoora/compliance-check`), `fatoora_production_csid` (`fatoora/production-csid`), `fatoora_report_invoice` (`fatoora/report`), `fatoora_clear_invoice` (`fatoora/clear`).
+
+Invoices go in as `invoiceXml` (plain text) or `invoiceXmlBase64`. Errors are JSON `{"error": {"type", "message", ...}}`; the REST API answers 400 for bad input, 401 for upstream credential errors, 422 for Fatoora validation failures and 502 for upstream or network failures. MCP tool errors carry the same JSON with `isError` set.
+
+### Environment and credentials
+
+- `environment` in a request: `sandbox` (developer portal), `simulation` or `production`. Default from `ZATCA_ENVIRONMENT`, then `sandbox`.
+- Credentials (`binarySecurityToken`, `secret`) and `otp` come from the request, or from `ZATCA_BINARY_SECURITY_TOKEN`, `ZATCA_SECRET` and `ZATCA_OTP`. The app does not write them to disk or log them. Keys and certificates sent to `sign_invoice` are used in memory only.
+- `ZATCA_BASE_URL` overrides the Fatoora base URL for the whole process (it cannot be set per request).
+- `ZATCA_MCP_API_KEY`: when set, `/mcp` and `/api/v1` require an `X-Api-Key` header with that value. Set it whenever the port is reachable by anyone else.
+- `ZATCA_MCP_ALLOWED_HOSTS`: comma-separated `Host` header names accepted by `/mcp` (the default is `localhost`, `127.0.0.1` and `[::1]`).
+
+### curl
+
+```
+curl -s -X POST http://127.0.0.1:8080/api/v1/invoice-hash \
+  -H 'Content-Type: application/json' \
+  -d '{"invoiceXml": "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"/>"}'
+
+curl -s -X POST http://127.0.0.1:8080/api/v1/csr \
+  -H 'Content-Type: application/json' \
+  -d '{"environment": "sandbox", "commonName": "TST-Test", "organizationName": "Test Organization", "organizationUnitName": "Test Branch", "vatNumber": "399999999900003", "solutionName": "TestSolution", "model": "TestModel", "serialNumber": "unit-0001", "registeredAddress": "Test Street Riyadh", "businessCategory": "Testing"}'
+
+curl -s -X POST http://127.0.0.1:8080/api/v1/fatoora/compliance-csid \
+  -H 'Content-Type: application/json' \
+  -d '{"environment": "sandbox", "csrBase64": "<csrBase64 from the previous call>", "otp": "123456"}'
+```
+
+### Tests
+
+`./gradlew build` runs the unit tests: MCP protocol (initialize, tools/list, tools/call over the SDK's stdio transports), REST, Streamable HTTP, and a smoke test that launches the built app and exchanges JSON-RPC lines. `./gradlew :zatca-kotlin-mcp:sandboxTest` is opt-in: it runs the CSR, compliance CSID, compliance check, production CSID and reporting flow through the REST API against the ZATCA developer-portal sandbox with dummy data and OTP `123456`.
+
 ## Validation status
 
 - Checked with ZATCA SDK 3.0.8 (`zatca-envoice-sdk-203`) on JDK 11 using a throwaway secp256k1 key and certificate. On JDK 17 the SDK reports `wrong signature Value` for its own output, so run it on JDK 11.
