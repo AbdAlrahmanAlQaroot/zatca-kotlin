@@ -2,7 +2,35 @@
 
 Kotlin library for ZATCA (Saudi Arabia) e-invoicing. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
 
-Status: pre-release, `0.1.0-SNAPSHOT`. The API will change. Not published to any repository. Conformance is checked against ZATCA SDK 3.0.8 only (see Validation status); it has not been run against the ZATCA sandbox.
+Status: pre-release, `0.1.0`. The API will change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
+
+## Installation
+
+Gradle (Kotlin DSL):
+
+```kotlin
+dependencies {
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.1.0")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.1.0")
+}
+```
+
+Maven:
+
+```xml
+<dependency>
+    <groupId>io.github.abdalrahmanalqaroot</groupId>
+    <artifactId>zatca-kotlin</artifactId>
+    <version>0.1.0</version>
+</dependency>
+<dependency>
+    <groupId>io.github.abdalrahmanalqaroot</groupId>
+    <artifactId>zatca-kotlin-spring-boot-starter</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
+The starter already depends on the library; declare the library on its own only when not using Spring Boot. The Kotlin package is `io.github.zatcakotlin`.
 
 ## What works now
 
@@ -92,8 +120,7 @@ class InvoiceService(
 - SDK `-validate` on this library's signed simplified and standard sample invoices: GLOBAL VALIDATION RESULT = PASSED.
 - The SDK runs the QR and signature stages only for simplified invoices; the standard invoice signature was verified with `openssl dgst -sha256 -verify`.
 - The public SDK 3.0.8 download validates only the `SDK_3_0_8` QR layout; use `QrLayout.SDK_3_0_8` (or `zatca.qr-layout=sdk-3-0-8`) to check output with it. The SDK rejects a `STANDARD` QR with BR-CL-KSA-14 (QR longer than 500 characters; the test invoices give 524 characters against 388 for `SDK_3_0_8`).
-- The `STANDARD` layout is not yet confirmed against the ZATCA sandbox API. Confirm it there before production use.
-- The API client has not been run against the ZATCA sandbox.
+- Verified against the ZATCA developer-portal sandbox: the `STANDARD` QR layout is accepted by the compliance, reporting and clearance endpoints, and the `SDK_3_0_8` layout is rejected with 400 (the API reads tags 7, 8 and 9 as signature, public key and certificate signature). The sandbox check is the opt-in `sandboxTest` Gradle task.
 
 ## Relationship to the official SDK
 
