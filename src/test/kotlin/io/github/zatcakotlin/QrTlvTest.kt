@@ -100,7 +100,7 @@ class QrTlvTest {
 
     @Test
     fun sdkLayoutRoundTripsSignatureAndKey() {
-        val d = QrData("a", "b", "c", "d", "e", ByteArray(32) { 1 }, derSignature, ByteArray(10) { 1 })
+        val d = QrData("a", "b", "2026-12-01T10:20:30Z", "d", "e", ByteArray(32) { 1 }, derSignature, ByteArray(10) { 1 })
         assertEquals(d, QrTlv.decode(QrTlv.encode(d, QrLayout.SDK_3_0_8), QrLayout.SDK_3_0_8))
     }
 
