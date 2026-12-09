@@ -52,5 +52,5 @@ val LAYOUT_PROP = prop(
 
 val SUBMISSION_PROPS = INVOICE_PROPS + listOf(
     prop("invoiceHash", "Invoice hash as Base64. Computed from the XML when omitted."),
-    prop("uuid", "Invoice UUID. Generated when omitted."),
+    prop("uuid", "Invoice UUID. Read from the invoice cbc:UUID element when omitted."),
 )

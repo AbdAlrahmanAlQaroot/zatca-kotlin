@@ -15,7 +15,8 @@ import kotlinx.serialization.json.put
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import java.util.Base64
-import java.util.UUID
+import java.io.ByteArrayInputStream
+import javax.xml.parsers.DocumentBuilderFactory
 
 class ToolDef(
     val name: String,
@@ -27,6 +28,8 @@ class ToolDef(
     val network: Boolean,
     val handler: (JsonObject) -> JsonObject,
 )
+
+private const val CBC_NS = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
 
 class ZatcaTools(private val settings: Settings = Settings()) {
     val all: List<ToolDef> = listOf(
@@ -327,8 +330,25 @@ class ZatcaTools(private val settings: Settings = Settings()) {
     private fun submission(a: Args): InvoiceSubmission {
         val xml = a.xml()
         val hash = a.optional("invoiceHash") ?: InvoiceHash.base64(xml)
-        val uuid = a.optional("uuid") ?: UUID.randomUUID().toString()
+        val uuid = a.optional("uuid") ?: invoiceUuid(xml)
         return InvoiceSubmission(hash, uuid, xml)
+    }
+
+    private fun invoiceUuid(xml: ByteArray): String {
+        val factory = DocumentBuilderFactory.newInstance()
+        factory.isNamespaceAware = true
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        val root = try {
+            factory.newDocumentBuilder().parse(ByteArrayInputStream(xml)).documentElement
+        } catch (e: Exception) {
+            throw ToolInputException("invoice XML is not well-formed")
+        }
+        val children = root.childNodes
+        for (i in 0 until children.length) {
+            val node = children.item(i)
+            if (node.namespaceURI == CBC_NS && node.localName == "UUID") return node.textContent.trim()
+        }
+        throw ToolInputException("uuid is required: the invoice has no cbc:UUID element")
     }
 
     private fun csidJson(r: io.github.zatcakotlin.api.CsidResponse): JsonObject = buildJsonObject {
