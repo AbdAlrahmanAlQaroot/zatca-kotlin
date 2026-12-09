@@ -156,8 +156,8 @@ internal object ResponseParser {
         validationResults(body["validationResults"]),
         text(body["reportingStatus"]),
         text(body["clearanceStatus"]),
-        text(body["qrSellerStatus"]),
-        text(body["qrBuyerStatus"]),
+        text(body["qrSellerStatus"] ?: body["qrSellertStatus"]),
+        text(body["qrBuyerStatus"] ?: body["qrBuyertStatus"]),
     )
 
     fun reporting(status: Int, body: Map<String, Any?>) =

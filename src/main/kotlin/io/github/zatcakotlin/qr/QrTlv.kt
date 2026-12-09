@@ -68,7 +68,7 @@ public object QrTlv {
         }
         put(1, data.sellerName.toByteArray(Charsets.UTF_8))
         put(2, data.vatNumber.toByteArray(Charsets.UTF_8))
-        put(3, data.timestamp.toByteArray(Charsets.UTF_8))
+        put(3, timestampFor(data.timestamp, layout).toByteArray(Charsets.UTF_8))
         put(4, data.invoiceTotal.toByteArray(Charsets.UTF_8))
         put(5, data.vatTotal.toByteArray(Charsets.UTF_8))
         data.invoiceHash?.let { put(6, Base64.getEncoder().encode(it)) }
@@ -115,6 +115,11 @@ public object QrTlv {
             certificateSignature = if (layout == QrLayout.STANDARD) fields[9] else null,
         )
     }
+
+    private val ZONE_SUFFIX = Regex("(Z|[+-]\\d{2}:?\\d{2})$")
+
+    private fun timestampFor(timestamp: String, layout: QrLayout): String =
+        if (layout == QrLayout.SDK_3_0_8 && !ZONE_SUFFIX.containsMatchIn(timestamp)) "${timestamp}Z" else timestamp
 
     private fun splitSignature(der: ByteArray): Pair<ByteArray, ByteArray> {
         val sequence = ASN1Sequence.getInstance(der)

@@ -152,7 +152,8 @@ class InvoiceSignerTest {
         assertEquals(signed.qr, qrNode.textContent)
         val fields = QrTlv.decodeFields(Base64.getDecoder().decode(signed.qr))
         assertEquals((1..9).toList(), fields.keys.toList())
-        for (tag in 1..7) assertContentEquals(sdkFields[tag], fields[tag], "tag $tag")
+        for (tag in listOf(1, 2, 4, 5, 6, 7)) assertContentEquals(sdkFields[tag], fields[tag], "tag $tag")
+        assertContentEquals(sdkFields[3], fields[3])
         assertEquals(Base64.getEncoder().encodeToString(signed.invoiceHash), fields.getValue(6).toString(Charsets.UTF_8))
         assertEquals(44, fields.getValue(6).size)
         assertContentEquals(Golden.certificate.publicKey.encoded, fields[7])
@@ -181,7 +182,7 @@ class InvoiceSignerTest {
         val fields = QrTlv.decodeFields(Base64.getDecoder().decode(signed.qr))
         assertContentEquals(Golden.certificate.publicKey.encoded, fields[8])
         assertContentEquals(Golden.certificate.signature, fields[9])
-        for (tag in 1..5) assertContentEquals(QrTlv.decodeFields(Base64.getDecoder().decode(sign("simplified").qr))[tag], fields[tag], "tag $tag")
+        for (tag in listOf(1, 2, 4, 5)) assertContentEquals(QrTlv.decodeFields(Base64.getDecoder().decode(sign("simplified").qr))[tag], fields[tag], "tag $tag")
     }
 
     @Test

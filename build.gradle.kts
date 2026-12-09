@@ -1,9 +1,11 @@
 plugins {
     kotlin("jvm") version "2.2.21"
+    id("com.vanniktech.maven.publish") version "0.37.0"
+    id("org.jetbrains.dokka") version "2.3.1"
 }
 
-group = "io.github.zatcakotlin"
-version = "0.1.0-SNAPSHOT"
+group = "io.github.abdalrahmanalqaroot"
+version = "0.1.0"
 
 repositories {
     mavenCentral()
@@ -25,5 +27,54 @@ kotlin {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags("sandbox")
+    }
+}
+
+val sandboxTest by tasks.registering(Test::class) {
+    group = "verification"
+    description = "Runs the opt-in ZATCA developer-portal sandbox integration test (network access)"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("sandbox")
+    }
+    systemProperty("zatca.sandbox.out", providers.gradleProperty("zatcaSandboxOut").orElse(layout.buildDirectory.dir("sandbox").get().asFile.path).get())
+    systemProperty("zatca.sandbox.otp", providers.gradleProperty("zatcaSandboxOtp").orElse("123456").get())
+    outputs.upToDateWhen { false }
+    testLogging.showStandardStreams = true
+}
+
+mavenPublishing {
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent || providers.gradleProperty("signing.gnupg.keyName").isPresent) {
+        signAllPublications()
+    }
+    coordinates("io.github.abdalrahmanalqaroot", project.name, project.version.toString())
+    pom {
+        name.set(project.name)
+        description.set("Unofficial Kotlin/JVM library for ZATCA (Saudi Fatoora) e-invoicing Phase 2: invoice hashing, XAdES signing, QR codes, CSR generation and an API client.")
+        url.set("https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin")
+        inceptionYear.set("2026")
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
+            }
+        }
+        developers {
+            developer {
+                id.set("AbdAlrahmanAlQaroot")
+                name.set("Abd Alrahman Qaroot")
+                url.set("https://github.com/AbdAlrahmanAlQaroot")
+            }
+        }
+        scm {
+            url.set("https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin")
+            connection.set("scm:git:git://github.com/AbdAlrahmanAlQaroot/zatca-kotlin.git")
+            developerConnection.set("scm:git:ssh://git@github.com/AbdAlrahmanAlQaroot/zatca-kotlin.git")
+        }
+    }
 }
