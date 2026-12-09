@@ -13,7 +13,7 @@ repositories {
 
 dependencies {
     api(project(":"))
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    api(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     api("org.springframework.boot:spring-boot-autoconfigure")
     implementation("org.bouncycastle:bcprov-jdk18on:1.80")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.80")
