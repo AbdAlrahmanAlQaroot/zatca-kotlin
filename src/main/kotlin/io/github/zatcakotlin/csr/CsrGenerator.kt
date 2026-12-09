@@ -68,7 +68,7 @@ public class CsrResult(
 )
 
 public object CsrGenerator {
-    public val TEMPLATE_NAME_OID: ASN1ObjectIdentifier = ASN1ObjectIdentifier("1.3.6.1.4.1.311.20.2")
+    private val TEMPLATE_NAME_OID: ASN1ObjectIdentifier = ASN1ObjectIdentifier("1.3.6.1.4.1.311.20.2")
 
     private const val SIGNATURE_ALGORITHM = "SHA256withECDSA"
     private val REGISTERED_ADDRESS_OID = ASN1ObjectIdentifier("2.5.4.26")
