@@ -35,7 +35,7 @@ public object InvoiceQr {
         val issueTime = text(root, "IssueTime")
         val total = text(path(root, "LegalMonetaryTotal"), "TaxInclusiveAmount")
         val vat = text(vatTaxTotal(root), "TaxAmount")
-        val time = if (issueTime.endsWith("Z")) issueTime else issueTime + "Z"
+        val time = issueTime
         return QrData(sellerName, vatNumber, "${issueDate}T$time", total, vat)
     }
 
