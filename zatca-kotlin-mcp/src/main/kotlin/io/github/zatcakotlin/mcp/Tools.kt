@@ -6,6 +6,7 @@ import io.github.zatcakotlin.csr.CsrGenerator
 import io.github.zatcakotlin.hash.InvoiceHash
 import io.github.zatcakotlin.qr.InvoiceQr
 import io.github.zatcakotlin.qr.QrData
+import io.github.zatcakotlin.qr.QrLayout
 import io.github.zatcakotlin.qr.QrTlv
 import io.github.zatcakotlin.sign.InvoiceSigner
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
@@ -195,7 +196,7 @@ class ZatcaTools(private val settings: Settings = Settings()) {
             certificateSignature = a.base64("certificateSignature"),
         )
         buildJsonObject {
-            put("qrBase64", QrTlv.encode(data, a.layout()))
+            put("qrBase64", withLayoutHint(a.layout(), "build") { QrTlv.encode(data, it) })
             put("qrLayout", a.layout().name)
         }
     }
@@ -216,7 +217,8 @@ class ZatcaTools(private val settings: Settings = Settings()) {
         network = false,
     ) { input ->
         val a = Args(input)
-        val data = QrTlv.decode(a.required("qrBase64"), a.layout())
+        val qrInput = a.required("qrBase64")
+        val data = withLayoutHint(a.layout(), "decode") { QrTlv.decode(qrInput, it) }
         buildJsonObject {
             put("sellerName", data.sellerName)
             put("vatNumber", data.vatNumber)
@@ -360,3 +362,19 @@ class ZatcaTools(private val settings: Settings = Settings()) {
         put("errors", errorsJson(r.errors))
     }
 }
+
+private fun <T> withLayoutHint(layout: QrLayout, action: String, block: (QrLayout) -> T): T =
+    try {
+        block(layout)
+    } catch (e: IllegalArgumentException) {
+        val other = QrLayout.entries.first { it != layout }
+        val worksWithOther = runCatching { block(other) }.isSuccess
+        val detail = e.message ?: "invalid QR payload"
+        throw ToolInputException(
+            if (worksWithOther) {
+                "could not $action the QR with qrLayout=${layout.name} ($detail); the input matches qrLayout=${other.name}, retry with qrLayout=${other.name}"
+            } else {
+                "could not $action the QR with qrLayout=${layout.name} ($detail); also not valid as qrLayout=${other.name}, check the Base64 payload and the fields"
+            },
+        )
+    }

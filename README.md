@@ -173,6 +173,7 @@ Every tool is an MCP tool and a REST endpoint (`POST /api/v1/<path>`, JSON body,
 - `compute_invoice_hash` (`invoice-hash`): BR-KSA-26 invoice hash, Base64 and hex.
 - `sign_invoice` (`sign`): XAdES signature and QR, with `qrLayout` `STANDARD` (default) or `SDK_3_0_8`.
 - `build_qr` (`qr/build`) and `decode_qr` (`qr/decode`): QR TLV.
+- `decode_qr` and `build_qr`: when the payload does not fit the chosen `qrLayout`, the tool error names the layout that does fit, for example "retry with qrLayout=SDK_3_0_8".
 - `fatoora_compliance_csid` (`fatoora/compliance-csid`), `fatoora_check_compliance_invoice` (`fatoora/compliance-check`), `fatoora_production_csid` (`fatoora/production-csid`), `fatoora_report_invoice` (`fatoora/report`), `fatoora_clear_invoice` (`fatoora/clear`).
 
 Invoices go in as `invoiceXml` (plain text) or `invoiceXmlBase64`. Errors are JSON `{"error": {"type", "message", ...}}`; the REST API answers 400 for bad input, 401 for upstream credential errors, 422 for Fatoora validation failures and 502 for upstream or network failures. MCP tool errors carry the same JSON with `isError` set.
@@ -203,7 +204,7 @@ curl -s -X POST http://127.0.0.1:8080/api/v1/fatoora/compliance-csid \
 
 ### Tests
 
-`./gradlew build` runs the unit tests: MCP protocol (initialize, tools/list, tools/call over the SDK's stdio transports), REST, Streamable HTTP, and a smoke test that launches the built app and exchanges JSON-RPC lines. `./gradlew :zatca-kotlin-mcp:sandboxTest` is opt-in: it runs the CSR, compliance CSID, compliance check, production CSID and reporting flow through the REST API against the ZATCA developer-portal sandbox with dummy data and OTP `123456`.
+`./gradlew build` runs the unit tests: MCP protocol (initialize, tools/list, tools/call over the SDK's in-process stdio transports), a Streamable HTTP session (the SDK client transport against a live local server: initialize, tools/list, tools/call), REST, and a smoke test that launches the built app and exchanges JSON-RPC lines. `./gradlew :zatca-kotlin-mcp:sandboxTest` is opt-in: it runs the CSR, compliance CSID, compliance check, production CSID and reporting flow through the REST API against the ZATCA developer-portal sandbox with dummy data and OTP `123456`.
 
 ## Validation status
 
