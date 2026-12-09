@@ -113,6 +113,16 @@ class InvoiceService(
 - Other properties: `zatca.base-url`, `zatca.language`, `zatca.connect-timeout`, `zatca.timeout`, `zatca.credentials.compliance.*`.
 - Key and certificate files may be PEM or bare Base64.
 
+## Verify a QR code
+
+```kotlin
+val result = QrVerifier.verifyQr(qrBase64, signedInvoiceXml, QrLayout.STANDARD)
+if (!result.valid) result.failures.forEach { println("tag ${it.tag}: ${it.reason}") }
+```
+
+- Checks tags 1-5 against the invoice, tag 6 against the invoice hash, and the signature, public key and (simplified invoices) certificate signature tags for the chosen layout.
+- Returns per-tag results and never throws on bad input.
+
 ## Validation status
 
 - Checked with ZATCA SDK 3.0.8 (`zatca-envoice-sdk-203`) on JDK 11 using a throwaway secp256k1 key and certificate. On JDK 17 the SDK reports `wrong signature Value` for its own output, so run it on JDK 11.
