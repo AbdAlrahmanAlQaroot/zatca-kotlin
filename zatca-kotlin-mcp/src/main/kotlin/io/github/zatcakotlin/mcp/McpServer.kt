@@ -12,7 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 const val SERVER_NAME = "zatca-kotlin-mcp"
-const val SERVER_VERSION = "0.1.0"
+const val SERVER_VERSION = "0.2.0"
 
 private val pretty = Json { prettyPrint = true }
 
