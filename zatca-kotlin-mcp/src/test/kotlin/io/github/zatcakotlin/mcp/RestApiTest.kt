@@ -47,7 +47,7 @@ class RestApiTest {
         assertEquals(HttpStatusCode.OK, health.status)
         assertEquals("ok", parse(health.bodyAsText()).str("status"))
         val tools = parse(client.get("/api/v1/tools").bodyAsText()).getValue("tools").jsonArray
-        assertEquals(10, tools.size)
+        assertEquals(11, tools.size)
     }
 
     @Test
@@ -101,6 +101,30 @@ class RestApiTest {
             ).bodyAsText(),
         )
         assertEquals("SDK_3_0_8", sdk.str("qrLayout"))
+    }
+
+    @Test
+    fun qrVerifyEndpoint() = rest {
+        val signed = Fixtures.signed()
+        val ok = post("qr/verify", Fixtures.obj("invoiceXml" to signed.xml))
+        assertEquals(HttpStatusCode.OK, ok.status)
+        val okJson = parse(ok.bodyAsText())
+        assertEquals("true", okJson.getValue("valid").toString())
+        assertEquals("0", okJson.getValue("failureCount").toString())
+
+        val tampered = parse(post("qr/verify", Fixtures.obj("invoiceXml" to signed.xml, "qrBase64" to Fixtures.tamperedQr(signed.qr))).bodyAsText())
+        assertEquals("false", tampered.getValue("valid").toString())
+        val failed = tampered.getValue("checks").jsonArray.map { it.jsonObject }.filter { it.getValue("passed").toString() == "false" }
+        assertTrue(failed.any { it.getValue("tag").toString() == "4" })
+
+        val mismatch = parse(post("qr/verify", Fixtures.obj("invoiceXml" to signed.xml, "qrLayout" to "SDK_3_0_8")).bodyAsText())
+        assertEquals("false", mismatch.getValue("valid").toString())
+        assertEquals("SDK_3_0_8", mismatch.str("qrLayout"))
+        assertTrue(mismatch.getValue("checks").jsonArray.map { it.jsonObject }.filter { it.getValue("passed").toString() == "false" }.all { it.str("reason").isNotBlank() })
+
+        val missing = post("qr/verify", Fixtures.obj("invoiceXml" to Fixtures.invoiceXml))
+        assertEquals(HttpStatusCode.BadRequest, missing.status)
+        assertTrue(parse(missing.bodyAsText()).getValue("error").jsonObject.str("message").contains("qrBase64"))
     }
 
     @Test

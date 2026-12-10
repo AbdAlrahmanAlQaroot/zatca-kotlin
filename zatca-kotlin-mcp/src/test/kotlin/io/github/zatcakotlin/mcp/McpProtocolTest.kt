@@ -2,6 +2,7 @@ package io.github.zatcakotlin.mcp
 
 import io.github.zatcakotlin.mcp.Fixtures.parse
 import io.github.zatcakotlin.mcp.Fixtures.str
+import io.github.zatcakotlin.qr.QrLayout
 import io.modelcontextprotocol.kotlin.sdk.client.Client
 import io.modelcontextprotocol.kotlin.sdk.client.StdioClientTransport
 import io.modelcontextprotocol.kotlin.sdk.server.StdioServerTransport
@@ -14,6 +15,11 @@ import kotlinx.io.asSource
 import kotlinx.io.buffered
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
 import kotlin.test.Test
@@ -53,7 +59,7 @@ class McpProtocolTest {
         val names = client.listTools().tools.map { it.name }.toSet()
         assertEquals(
             setOf(
-                "generate_csr", "compute_invoice_hash", "sign_invoice", "build_qr", "decode_qr",
+                "generate_csr", "compute_invoice_hash", "sign_invoice", "build_qr", "decode_qr", "verify_qr",
                 "fatoora_compliance_csid", "fatoora_check_compliance_invoice", "fatoora_production_csid",
                 "fatoora_report_invoice", "fatoora_clear_invoice",
             ),
@@ -90,5 +96,51 @@ class McpProtocolTest {
         assertEquals(true, result.isError)
         val json = parse((result.content.single() as TextContent).text)
         assertEquals("invalid_input", (json.getValue("error") as JsonObject).str("type"))
+    }
+
+    private fun failedTags(json: JsonObject) =
+        json.getValue("checks").jsonArray.map { it.jsonObject }.filterNot { it.getValue("passed").jsonPrimitive.boolean }.map { it.getValue("tag").jsonPrimitive.int }
+
+    @Test
+    fun verifyQrAcceptsSignedInvoiceWithEmbeddedQr() = withClient { client ->
+        val signed = Fixtures.signed()
+        val result = client.callTool("verify_qr", args("invoiceXml" to signed.xml))
+        assertTrue(result.isError != true)
+        val json = parse((result.content.single() as TextContent).text)
+        assertEquals(true, json.getValue("valid").jsonPrimitive.boolean)
+        assertEquals("STANDARD", json.str("qrLayout"))
+        assertEquals(0, json.getValue("failureCount").jsonPrimitive.int)
+        val explicit = client.callTool("verify_qr", args("invoiceXml" to signed.xml, "qrBase64" to signed.qr))
+        assertEquals(true, parse((explicit.content.single() as TextContent).text).getValue("valid").jsonPrimitive.boolean)
+    }
+
+    @Test
+    fun verifyQrNamesTheTamperedTag() = withClient { client ->
+        val signed = Fixtures.signed()
+        val result = client.callTool("verify_qr", args("invoiceXml" to signed.xml, "qrBase64" to Fixtures.tamperedQr(signed.qr)))
+        val json = parse((result.content.single() as TextContent).text)
+        assertEquals(false, json.getValue("valid").jsonPrimitive.boolean)
+        assertTrue(4 in failedTags(json))
+        assertTrue(json.getValue("failureCount").jsonPrimitive.int >= 1)
+    }
+
+    @Test
+    fun verifyQrFailsOnLayoutMismatch() = withClient { client ->
+        val signed = Fixtures.signed()
+        val result = client.callTool("verify_qr", args("invoiceXml" to signed.xml, "qrLayout" to "SDK_3_0_8"))
+        val json = parse((result.content.single() as TextContent).text)
+        assertEquals(false, json.getValue("valid").jsonPrimitive.boolean)
+        assertEquals("SDK_3_0_8", json.str("qrLayout"))
+        val reasons = json.getValue("checks").jsonArray.map { it.jsonObject }.filterNot { it.getValue("passed").jsonPrimitive.boolean }
+        assertTrue(reasons.isNotEmpty() && reasons.all { it.str("reason").isNotBlank() })
+    }
+
+    @Test
+    fun verifyQrWithoutAnyQrIsAClearError() = withClient { client ->
+        val result = client.callTool("verify_qr", args("invoiceXml" to Fixtures.invoiceXml))
+        assertEquals(true, result.isError)
+        val json = parse((result.content.single() as TextContent).text)
+        assertEquals("invalid_input", (json.getValue("error") as JsonObject).str("type"))
+        assertTrue((json.getValue("error") as JsonObject).str("message").contains("qrBase64"))
     }
 }
