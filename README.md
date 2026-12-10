@@ -2,7 +2,7 @@
 
 Kotlin library for ZATCA (Saudi Arabia) e-invoicing. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
 
-Status: pre-release, `0.1.0`. The API will change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
+Status: pre-release, `0.2.0`. The API will change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
 
 ## Installation
 
@@ -10,8 +10,8 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.1.0")
-    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.1.0")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.2.0")
 }
 ```
 
@@ -21,12 +21,12 @@ Maven:
 <dependency>
     <groupId>io.github.abdalrahmanalqaroot</groupId>
     <artifactId>zatca-kotlin</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 <dependency>
     <groupId>io.github.abdalrahmanalqaroot</groupId>
     <artifactId>zatca-kotlin-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
