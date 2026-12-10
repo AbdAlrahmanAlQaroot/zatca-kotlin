@@ -2,7 +2,7 @@
 
 Kotlin library for ZATCA (Saudi Arabia) e-invoicing. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
 
-Status: pre-release, `0.2.0`. The API will change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
+Status: early release, `0.2.0`, available on Maven Central. The API may change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
 
 ## Installation
 
@@ -32,12 +32,15 @@ Maven:
 
 The starter already depends on the library; declare the library on its own only when not using Spring Boot. The Kotlin package is `io.github.zatcakotlin`.
 
+To build from source instead: clone this repository and run `./gradlew publishToMavenLocal`, then add `mavenLocal()` to your repositories.
+
 ## What works now
 
 - QR: TLV encode and decode for tags 1 to 9, Base64, selected by `QrLayout`. `STANDARD` (default) follows ZATCA's written Security Features standard: tags 1 to 5 are text, tag 6 is the Base64 text of the invoice hash, tag 7 is the Base64 text of the DER ECDSA signature exactly as written in `ds:SignatureValue`, tag 8 is the public key (SubjectPublicKeyInfo DER), tag 9 is the certificate's signature bytes (DER ECDSA) and is written for simplified invoices only (`InvoiceTypeCode` name starting `02`); standard invoices (`01`) carry tags 1 to 8, as in ZATCA's own cleared invoices. `SDK_3_0_8` exists only to check output with the offline SDK 3.0.8 validator; the live ZATCA API rejects it, so use `STANDARD` for real submissions. It keeps the layout the public SDK 3.0.8 download produces and accepts (tag 7 public key, tags 8 and 9 the R and S integers of the signature). `InvoiceQr` builds the QR data from an invoice XML, hash, signature and certificate.
 - Invoice hash: BR-KSA-26 removals, C14N 1.1, SHA-256. Hashes of the two sample invoices equal the SDK `-generateHash` output.
 - Signing: XAdES signature block inserted into the UBL invoice (secp256k1). SignatureValue is ECDSA SHA-256 over the 32 invoice-hash bytes, SignedProperties digest and certificate digest are Base64 of the hex SHA-256, issuer name uses `, ` separators. Simplified (0200000) output passes SDK `-validate` including the signature and QR stages; standard (0100000) output passes the SDK stages that apply to it (XSD, EN, KSA, PIH).
 - CSR: secp256k1 PKCS#10 generation for the sandbox, simulation and production templates. Subject and extension-request encodings are byte-identical to SDK `-csr` output for the SDK example configuration (production and `-nonprod`).
+- QR verifier: `QrVerifier.verifyQr` checks a QR code against a signed invoice XML for a given `QrLayout` (see Verify a QR code).
 - API client: `FatooraClient` for compliance CSID, compliance check, production CSID, renewal, reporting and clearance. Not run against any ZATCA endpoint.
 - Spring Boot starter: `zatca-kotlin-spring-boot-starter` (Spring Boot 4.2.0).
 
