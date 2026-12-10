@@ -2,7 +2,7 @@
 
 Kotlin library for ZATCA (Saudi Arabia) e-invoicing. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
 
-Status: pre-release, `0.1.0`. The API will change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
+Status: early release, `0.2.0`, available on Maven Central. The API may change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
 
 ## Installation
 
@@ -10,8 +10,8 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.1.0")
-    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.1.0")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.2.0")
 }
 ```
 
@@ -21,16 +21,18 @@ Maven:
 <dependency>
     <groupId>io.github.abdalrahmanalqaroot</groupId>
     <artifactId>zatca-kotlin</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 <dependency>
     <groupId>io.github.abdalrahmanalqaroot</groupId>
     <artifactId>zatca-kotlin-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
 The starter already depends on the library; declare the library on its own only when not using Spring Boot. The Kotlin package is `io.github.zatcakotlin`.
+
+To build from source instead: clone this repository and run `./gradlew publishToMavenLocal`, then add `mavenLocal()` to your repositories.
 
 ## What works now
 
@@ -38,6 +40,7 @@ The starter already depends on the library; declare the library on its own only 
 - Invoice hash: BR-KSA-26 removals, C14N 1.1, SHA-256. Hashes of the two sample invoices equal the SDK `-generateHash` output.
 - Signing: XAdES signature block inserted into the UBL invoice (secp256k1). SignatureValue is ECDSA SHA-256 over the 32 invoice-hash bytes, SignedProperties digest and certificate digest are Base64 of the hex SHA-256, issuer name uses `, ` separators. Simplified (0200000) output passes SDK `-validate` including the signature and QR stages; standard (0100000) output passes the SDK stages that apply to it (XSD, EN, KSA, PIH).
 - CSR: secp256k1 PKCS#10 generation for the sandbox, simulation and production templates. Subject and extension-request encodings are byte-identical to SDK `-csr` output for the SDK example configuration (production and `-nonprod`).
+- QR verifier: `QrVerifier.verifyQr` checks a QR code against a signed invoice XML for a given `QrLayout` (see Verify a QR code).
 - API client: `FatooraClient` for compliance CSID, compliance check, production CSID, renewal, reporting and clearance. Not run against any ZATCA endpoint.
 - Spring Boot starter: `zatca-kotlin-spring-boot-starter` (Spring Boot 4.2.0).
 
