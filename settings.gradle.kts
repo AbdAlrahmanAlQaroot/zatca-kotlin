@@ -5,3 +5,4 @@ plugins {
 rootProject.name = "zatca-kotlin"
 
 include("zatca-kotlin-spring-boot-starter")
+include("zatca-kotlin-mcp")
