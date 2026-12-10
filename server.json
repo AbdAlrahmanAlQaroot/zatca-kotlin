@@ -1,0 +1,58 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AbdAlrahmanAlQaroot/zatca-kotlin-mcp",
+  "description": "Unofficial ZATCA e-invoicing tools: CSR, invoice hash, signing, QR build/decode/verify, Fatoora API",
+  "repository": {
+    "url": "https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "docker",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--rm"
+        },
+        {
+          "type": "named",
+          "name": "-i"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "stdio"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "ZATCA_BINARY_SECURITY_TOKEN",
+          "isSecret": true,
+          "isRequired": false
+        },
+        {
+          "name": "ZATCA_SECRET",
+          "isSecret": true,
+          "isRequired": false
+        },
+        {
+          "name": "ZATCA_OTP",
+          "isSecret": true,
+          "isRequired": false
+        },
+        {
+          "name": "ZATCA_MCP_API_KEY",
+          "isSecret": true,
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
