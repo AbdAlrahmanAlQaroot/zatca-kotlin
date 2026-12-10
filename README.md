@@ -206,6 +206,16 @@ curl -s -X POST http://127.0.0.1:8080/api/v1/fatoora/compliance-csid \
 
 `./gradlew build` runs the unit tests: MCP protocol (initialize, tools/list, tools/call over the SDK's in-process stdio transports), a Streamable HTTP session (the SDK client transport against a live local server: initialize, tools/list, tools/call), REST, and a smoke test that launches the built app and exchanges JSON-RPC lines. `./gradlew :zatca-kotlin-mcp:sandboxTest` is opt-in: it runs the CSR, compliance CSID, compliance check, production CSID and reporting flow through the REST API against the ZATCA developer-portal sandbox with dummy data and OTP `123456`.
 
+## Verify a QR code
+
+```kotlin
+val result = QrVerifier.verifyQr(qrBase64, signedInvoiceXml, QrLayout.STANDARD)
+if (!result.valid) result.failures.forEach { println("tag ${it.tag}: ${it.reason}") }
+```
+
+- Checks tags 1-5 against the invoice, tag 6 against the invoice hash, and the signature, public key and (simplified invoices) certificate signature tags for the chosen layout.
+- Returns per-tag results and never throws on bad input.
+
 ## Validation status
 
 - Checked with ZATCA SDK 3.0.8 (`zatca-envoice-sdk-203`) on JDK 11 using a throwaway secp256k1 key and certificate. On JDK 17 the SDK reports `wrong signature Value` for its own output, so run it on JDK 11.
