@@ -36,7 +36,7 @@ class StdioSmokeTest {
             send("""{"jsonrpc":"2.0","method":"notifications/initialized"}""")
             send("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")
             val list = parse(receive())
-            assertEquals(10, list.getValue("result").jsonObject.getValue("tools").jsonArray.size)
+            assertEquals(11, list.getValue("result").jsonObject.getValue("tools").jsonArray.size)
             send("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"compute_invoice_hash","arguments":{"invoiceXml":"<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"/>"}}}""")
             val call = parse(receive())
             val structured = call.getValue("result").jsonObject.getValue("structuredContent").jsonObject

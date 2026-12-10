@@ -51,7 +51,7 @@ class StreamableHttpSessionTest {
     fun sessionInitializesListsAndCallsTools() = withHttpClient { client ->
         assertEquals("zatca-kotlin-mcp", client.serverVersion?.name)
         assertNotNull(client.serverCapabilities?.tools)
-        assertEquals(10, client.listTools().tools.size)
+        assertEquals(11, client.listTools().tools.size)
         val result = client.callTool("compute_invoice_hash", args("invoiceXml" to Fixtures.invoiceXml))
         assertTrue(result.isError != true)
         assertEquals(44, parse((result.content.single() as TextContent).text).str("invoiceHashBase64").length)

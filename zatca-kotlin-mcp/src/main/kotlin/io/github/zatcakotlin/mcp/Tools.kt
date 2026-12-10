@@ -8,8 +8,10 @@ import io.github.zatcakotlin.qr.InvoiceQr
 import io.github.zatcakotlin.qr.QrData
 import io.github.zatcakotlin.qr.QrLayout
 import io.github.zatcakotlin.qr.QrTlv
+import io.github.zatcakotlin.qr.QrVerifier
 import io.github.zatcakotlin.sign.InvoiceSigner
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -31,6 +33,7 @@ class ToolDef(
 )
 
 private const val CBC_NS = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+private const val CAC_NS = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
 
 class ZatcaTools(private val settings: Settings = Settings()) {
     val all: List<ToolDef> = listOf(
@@ -39,6 +42,7 @@ class ZatcaTools(private val settings: Settings = Settings()) {
         signInvoice(),
         buildQr(),
         decodeQr(),
+        verifyQr(),
         complianceCsid(),
         complianceCheck(),
         productionCsid(),
@@ -231,6 +235,78 @@ class ZatcaTools(private val settings: Settings = Settings()) {
             put("certificateSignatureBase64", text(data.certificateSignature?.let { Base64.getEncoder().encodeToString(it) }))
             put("qrLayout", a.layout().name)
         }
+    }
+
+    private fun verifyQr() = ToolDef(
+        name = "verify_qr",
+        restPath = "qr/verify",
+        title = "Verify QR against invoice",
+        description = "Verifies the QR code of an invoice against the invoice itself: seller, VAT number, timestamp, totals, invoice hash and, for signed invoices, the signature, public key and certificate fields. Returns every check with its tag and a reason for each failure. When qrBase64 is omitted the QR is read from the invoice.",
+        schema = schemaOf(
+            INVOICE_PROPS + listOf(
+                prop("qrBase64", "Base64 TLV QR payload to verify. Read from the invoice (cac:AdditionalDocumentReference with cbc:ID QR) when omitted."),
+                LAYOUT_PROP,
+            ),
+            emptyList(),
+        ),
+        readOnly = true,
+        network = false,
+    ) { input ->
+        val a = Args(input)
+        val xml = a.xml()
+        val qr = a.optional("qrBase64") ?: embeddedQr(xml)
+            ?: throw ToolInputException("qrBase64 is required: the invoice has no QR in cac:AdditionalDocumentReference with cbc:ID QR")
+        val verification = QrVerifier.verifyQr(qr, xml, a.layout())
+        buildJsonObject {
+            put("valid", verification.valid)
+            put("qrLayout", a.layout().name)
+            put(
+                "checks",
+                JsonArray(
+                    verification.checks.map { c ->
+                        buildJsonObject {
+                            put("tag", c.tag)
+                            put("name", c.name)
+                            put("passed", c.passed)
+                            put("reason", c.reason)
+                        }
+                    },
+                ),
+            )
+            put("failureCount", verification.failures.size)
+        }
+    }
+
+    private fun embeddedQr(xml: ByteArray): String? {
+        val factory = DocumentBuilderFactory.newInstance()
+        factory.isNamespaceAware = true
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        val root = try {
+            factory.newDocumentBuilder().parse(ByteArrayInputStream(xml)).documentElement
+        } catch (e: Exception) {
+            throw ToolInputException("invoice XML is not well-formed")
+        }
+        val children = root.childNodes
+        for (i in 0 until children.length) {
+            val ref = children.item(i)
+            if (ref.namespaceURI != CAC_NS || ref.localName != "AdditionalDocumentReference") continue
+            val refChildren = ref.childNodes
+            var isQr = false
+            var payload: String? = null
+            for (j in 0 until refChildren.length) {
+                val child = refChildren.item(j)
+                if (child.namespaceURI == CBC_NS && child.localName == "ID" && child.textContent.trim() == "QR") isQr = true
+                if (child.namespaceURI == CAC_NS && child.localName == "Attachment") {
+                    val attachment = child.childNodes
+                    for (k in 0 until attachment.length) {
+                        val node = attachment.item(k)
+                        if (node.namespaceURI == CBC_NS && node.localName == "EmbeddedDocumentBinaryObject") payload = node.textContent.trim()
+                    }
+                }
+            }
+            if (isQr && !payload.isNullOrBlank()) return payload
+        }
+        return null
     }
 
     private fun complianceCsid() = ToolDef(
