@@ -136,7 +136,16 @@ JDK 21:
 zatca-kotlin-mcp/build/install/zatca-kotlin-mcp/bin/zatca-kotlin-mcp stdio
 ```
 
-Docker (the image runs as a non-root user on a JRE 21 base; the default command is `serve`):
+Docker (the image runs as a non-root user on a JRE 21 base; the default command is `serve`). The published image is `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0`:
+
+```
+docker run --rm -p 8080:8080 ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0
+docker run -i --rm ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0 stdio
+```
+
+Image 0.2.0 bundles library 0.2.0 and the MCP server from main, which adds `verify_qr`.
+
+Building the image from source instead:
 
 ```
 docker build -f zatca-kotlin-mcp/Dockerfile -t zatca-kotlin-mcp .
@@ -148,7 +157,7 @@ docker run -i --rm zatca-kotlin-mcp stdio
 
 ```
 claude mcp add zatca -- /path/to/zatca-kotlin-mcp/build/install/zatca-kotlin-mcp/bin/zatca-kotlin-mcp stdio
-claude mcp add zatca -- docker run -i --rm zatca-kotlin-mcp stdio
+claude mcp add zatca -- docker run -i --rm ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0 stdio
 claude mcp add --transport http zatca http://127.0.0.1:8080/mcp
 claude mcp add --transport http zatca http://127.0.0.1:8080/mcp --header "X-Api-Key: <your key>"
 ```
@@ -162,7 +171,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "zatca": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "zatca-kotlin-mcp", "stdio"]
+      "args": ["run", "-i", "--rm", "ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0", "stdio"]
     }
   }
 }
