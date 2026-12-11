@@ -1,6 +1,14 @@
 # zatca-kotlin
 
-Kotlin library for ZATCA (Saudi Arabia) e-invoicing. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.abdalrahmanalqaroot/zatca-kotlin)](https://central.sonatype.com/artifact/io.github.abdalrahmanalqaroot/zatca-kotlin)
+
+Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
+
+Install (Gradle, Kotlin DSL):
+
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0")
+
+Spring Boot: use `zatca-kotlin-spring-boot-starter:0.2.0` instead. The API may change (early release).
 
 Status: early release, `0.2.0`, available on Maven Central. The API may change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
 
