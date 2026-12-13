@@ -54,8 +54,8 @@ mavenPublishing {
     coordinates("io.github.abdalrahmanalqaroot", project.name, project.version.toString())
     pom {
         name.set(project.name)
-        description.set("Unofficial Kotlin/JVM library for ZATCA (Saudi Fatoora) e-invoicing Phase 2: invoice hashing, XAdES signing, QR codes, CSR generation and an API client.")
-        url.set("https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin")
+        description.set("Unofficial Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter.")
+        url.set("https://abdalrahmanalqaroot.github.io/zatca-kotlin/")
         inceptionYear.set("2026")
         licenses {
             license {
