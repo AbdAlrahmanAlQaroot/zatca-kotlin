@@ -1,6 +1,6 @@
 # zatca-kotlin
 
-> Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial, written from the public specifications; validate everything with ZATCA's official SDK before relying on it. Early release 0.2.0 on Maven Central (io.github.abdalrahmanalqaroot:zatca-kotlin). Also ships an MCP server and REST API (zatca-kotlin-mcp). License: Apache-2.0.
+> Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial, written from the public specifications; validate everything with ZATCA's official SDK before relying on it. Early release 0.2.1 on Maven Central (io.github.abdalrahmanalqaroot:zatca-kotlin). Also ships an MCP server and REST API (zatca-kotlin-mcp). License: Apache-2.0.
 
 ## Docs
 

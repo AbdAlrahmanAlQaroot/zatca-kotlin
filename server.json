@@ -6,11 +6,11 @@
     "url": "https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0",
+      "identifier": "ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1",
       "transport": {
         "type": "stdio"
       },
