@@ -6,7 +6,7 @@
 
 Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
 
-Status: early release, `0.2.0`, available on Maven Central. The API may change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
+Status: early release, `0.2.1`, available on Maven Central. The API may change. Conformance is checked against ZATCA SDK 3.0.8 and the ZATCA developer-portal sandbox (see Validation status).
 
 ## Installation
 
@@ -14,8 +14,8 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0")
-    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.2.0")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.1")
+    implementation("io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.2.1")
 }
 ```
 
@@ -25,12 +25,12 @@ Maven:
 <dependency>
     <groupId>io.github.abdalrahmanalqaroot</groupId>
     <artifactId>zatca-kotlin</artifactId>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
 </dependency>
 <dependency>
     <groupId>io.github.abdalrahmanalqaroot</groupId>
     <artifactId>zatca-kotlin-spring-boot-starter</artifactId>
-    <version>0.2.0</version>
+    <version>0.2.1</version>
 </dependency>
 ```
 
@@ -140,14 +140,14 @@ JDK 21:
 zatca-kotlin-mcp/build/install/zatca-kotlin-mcp/bin/zatca-kotlin-mcp stdio
 ```
 
-Docker (the image runs as a non-root user on a JRE 21 base; the default command is `serve`). The published image is `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0`:
+Docker (the image runs as a non-root user on a JRE 21 base; the default command is `serve`). The published image is `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1`:
 
 ```
-docker run --rm -p 8080:8080 ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0
-docker run -i --rm ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0 stdio
+docker run --rm -p 8080:8080 ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1
+docker run -i --rm ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1 stdio
 ```
 
-Image 0.2.0 bundles library 0.2.0 and the MCP server from main, which adds `verify_qr`.
+Image 0.2.1 bundles library 0.2.1 and the MCP server, including `verify_qr`.
 
 Building the image from source instead:
 
@@ -161,7 +161,7 @@ docker run -i --rm zatca-kotlin-mcp stdio
 
 ```
 claude mcp add zatca -- /path/to/zatca-kotlin-mcp/build/install/zatca-kotlin-mcp/bin/zatca-kotlin-mcp stdio
-claude mcp add zatca -- docker run -i --rm ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0 stdio
+claude mcp add zatca -- docker run -i --rm ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1 stdio
 claude mcp add --transport http zatca http://127.0.0.1:8080/mcp
 claude mcp add --transport http zatca http://127.0.0.1:8080/mcp --header "X-Api-Key: <your key>"
 ```
@@ -175,7 +175,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "zatca": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0", "stdio"]
+      "args": ["run", "-i", "--rm", "ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1", "stdio"]
     }
   }
 }
@@ -259,7 +259,7 @@ JDK 21: `./gradlew build`
 Search terms: الفوترة الإلكترونية فاتورة
 
 ### Is there a Kotlin library for ZATCA Phase 2 e-invoicing?
-Yes. `zatca-kotlin` covers invoice hash, XAdES signing, QR, CSR and a Fatoora API client, published on Maven Central as `io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0`. It is unofficial and early (0.2.0), so validate with ZATCA's official SDK (see Validation status).
+Yes. `zatca-kotlin` covers invoice hash, XAdES signing, QR, CSR and a Fatoora API client, published on Maven Central as `io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.1`. It is unofficial and early (0.2.1), so validate with ZATCA's official SDK (see Validation status).
 
 ### How do I sign a ZATCA invoice and report it in Kotlin?
 Call `InvoiceSigner.sign(invoiceXml, key, certificate)`, then `FatooraClient(Environment.SANDBOX).reportInvoice(credentials, InvoiceSubmission(...))`. See the Kotlin example.
@@ -268,7 +268,7 @@ Call `InvoiceSigner.sign(invoiceXml, key, certificate)`, then `FatooraClient(Env
 Add `zatca-kotlin-spring-boot-starter` (Spring Boot 4.2.0) and set the `zatca.*` properties in `application.yml`; it provides `FatooraClient` and `ZatcaInvoiceSigner` beans. The README examples are Kotlin; it is a JVM library, and non-JVM stacks can use the REST API instead.
 
 ### Can an AI assistant call it through MCP?
-Yes. `zatca-kotlin-mcp` is an MCP server (stdio or Streamable HTTP at `/mcp`) for Claude Code, Claude Desktop, Cursor and other MCP clients, with tools such as `compute_invoice_hash`, `sign_invoice` and `verify_qr`. It is not on Maven Central; build it or use `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0`.
+Yes. `zatca-kotlin-mcp` is an MCP server (stdio or Streamable HTTP at `/mcp`) for Claude Code, Claude Desktop, Cursor and other MCP clients, with tools such as `compute_invoice_hash`, `sign_invoice` and `verify_qr`. It is not on Maven Central; build it or use `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.1`.
 
 ### Which QR layout should I use, STANDARD or SDK_3_0_8?
 Use `QrLayout.STANDARD` (the default) for real submissions; the ZATCA sandbox accepts it. `SDK_3_0_8` exists only to check output with the offline SDK 3.0.8 validator, and the API rejects it.
