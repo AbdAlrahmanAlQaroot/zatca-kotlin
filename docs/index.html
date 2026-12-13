@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotlin library for ZATCA Phase 2 e-invoicing (Fatoora) | zatca-kotlin</title>
+<meta name="description" content="Unofficial Kotlin/JVM library for ZATCA Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client.">
+<link rel="canonical" href="https://abdalrahmanalqaroot.github.io/zatca-kotlin/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kotlin library for ZATCA Phase 2 e-invoicing (Fatoora)">
+<meta property="og:description" content="Unofficial Kotlin/JVM library for ZATCA Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client.">
+<meta property="og:url" content="https://abdalrahmanalqaroot.github.io/zatca-kotlin/">
+<meta property="og:site_name" content="zatca-kotlin">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#fff;--fg:#1a1d21;--mut:#5b6470;--card:#f3f5f8;--link:#0b5fc5;--bd:#d9dee5}
+@media (prefers-color-scheme:dark){:root{--bg:#12151a;--fg:#e6e9ed;--mut:#9aa4b0;--card:#1b2028;--link:#6cb0ff;--bd:#2c333d}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 1rem 4rem}
+a{color:var(--link)}
+h1{font-size:1.8rem;line-height:1.25}
+h2{margin-top:2.2rem;border-bottom:1px solid var(--bd);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin-bottom:.2rem}
+pre{background:var(--card);border:1px solid var(--bd);padding:1rem;overflow-x:auto;border-radius:6px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+p code{background:var(--card);padding:.1em .3em;border-radius:3px}
+nav ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:1rem}
+.mut{color:var(--mut)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "zatca-kotlin", "description": "Unofficial Kotlin/JVM library for ZATCA Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client.", "codeRepository": "https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin", "programmingLanguage": "Kotlin", "license": "https://www.apache.org/licenses/LICENSE-2.0", "author": {"@type": "Person", "name": "Abd Alrahman Qaroot"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a Kotlin library for ZATCA Phase 2 e-invoicing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. `zatca-kotlin` covers invoice hash, XAdES signing, QR, CSR and a Fatoora API client, published on Maven Central as `io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0`. It is unofficial and early (0.2.0), so validate with ZATCA's official SDK (see Validation status)."}}, {"@type": "Question", "name": "How do I sign a ZATCA invoice and report it in Kotlin?", "acceptedAnswer": {"@type": "Answer", "text": "Call `InvoiceSigner.sign(invoiceXml, key, certificate)`, then `FatooraClient(Environment.SANDBOX).reportInvoice(credentials, InvoiceSubmission(...))`. See the Kotlin example."}}, {"@type": "Question", "name": "How do I use it from Java or Spring Boot?", "acceptedAnswer": {"@type": "Answer", "text": "Add `zatca-kotlin-spring-boot-starter` (Spring Boot 4.2.0) and set the `zatca.*` properties in `application.yml`; it provides `FatooraClient` and `ZatcaInvoiceSigner` beans. The README examples are Kotlin; it is a JVM library, and non-JVM stacks can use the REST API instead."}}, {"@type": "Question", "name": "Can an AI assistant call it through MCP?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. `zatca-kotlin-mcp` is an MCP server (stdio or Streamable HTTP at `/mcp`) for Claude Code, Claude Desktop, Cursor and other MCP clients, with tools such as `compute_invoice_hash`, `sign_invoice` and `verify_qr`. It is not on Maven Central; build it or use `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0`."}}, {"@type": "Question", "name": "Which QR layout should I use, STANDARD or SDK_3_0_8?", "acceptedAnswer": {"@type": "Answer", "text": "Use `QrLayout.STANDARD` (the default) for real submissions; the ZATCA sandbox accepts it. `SDK_3_0_8` exists only to check output with the offline SDK 3.0.8 validator, and the API rejects it."}}, {"@type": "Question", "name": "How does this compare to ZATCA's official SDK?", "acceptedAnswer": {"@type": "Answer", "text": "The official SDK is a Java CLI distributed through ZATCA's portal. This library is independent and not a replacement; use the official SDK to confirm conformance."}}]}</script>
+</head>
+<body>
+<main>
+<h1>Kotlin library for ZATCA Phase 2 e-invoicing (Fatoora)</h1>
+<p>Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial: written from the public specifications. Validate everything with ZATCA&#x27;s official SDK before relying on it.</p>
+<nav aria-label="Links"><ul>
+<li><a href="https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin">GitHub repository</a></li>
+<li><a href="llms.txt">llms.txt</a></li>
+<li><a href="https://central.sonatype.com/artifact/io.github.abdalrahmanalqaroot/zatca-kotlin">Maven Central package</a></li>
+</ul></nav>
+<p class="mut" lang="ar" dir="rtl">الفوترة الإلكترونية فاتورة هيئة الزكاة</p>
+<h2>Installation</h2>
+<p>Gradle (Kotlin DSL):</p>
+<pre><code>dependencies {
+    implementation(&quot;io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0&quot;)
+    implementation(&quot;io.github.abdalrahmanalqaroot:zatca-kotlin-spring-boot-starter:0.2.0&quot;)
+}</code></pre>
+<p>The starter already depends on the library; declare the library on its own only when not using Spring Boot.</p>
+<h2>Kotlin example</h2>
+<pre><code>val signed = InvoiceSigner.sign(invoiceXml, key, certificate)
+val client = FatooraClient(Environment.SANDBOX)
+client.reportInvoice(
+    credentials,
+    InvoiceSubmission(
+        invoiceHash = java.util.Base64.getEncoder().encodeToString(signed.invoiceHash),
+        uuid = UUID.randomUUID().toString(),
+        invoiceXml = signed.xml.toByteArray(),
+    ),
+)</code></pre>
+<h2>FAQ</h2>
+<h3>Is there a Kotlin library for ZATCA Phase 2 e-invoicing?</h3>
+<p>Yes. <code>zatca-kotlin</code> covers invoice hash, XAdES signing, QR, CSR and a Fatoora API client, published on Maven Central as <code>io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0</code>. It is unofficial and early (0.2.0), so validate with ZATCA's official SDK (see Validation status).</p>
+<h3>How do I sign a ZATCA invoice and report it in Kotlin?</h3>
+<p>Call <code>InvoiceSigner.sign(invoiceXml, key, certificate)</code>, then <code>FatooraClient(Environment.SANDBOX).reportInvoice(credentials, InvoiceSubmission(...))</code>. See the Kotlin example.</p>
+<h3>How do I use it from Java or Spring Boot?</h3>
+<p>Add <code>zatca-kotlin-spring-boot-starter</code> (Spring Boot 4.2.0) and set the <code>zatca.*</code> properties in <code>application.yml</code>; it provides <code>FatooraClient</code> and <code>ZatcaInvoiceSigner</code> beans. The README examples are Kotlin; it is a JVM library, and non-JVM stacks can use the REST API instead.</p>
+<h3>Can an AI assistant call it through MCP?</h3>
+<p>Yes. <code>zatca-kotlin-mcp</code> is an MCP server (stdio or Streamable HTTP at <code>/mcp</code>) for Claude Code, Claude Desktop, Cursor and other MCP clients, with tools such as <code>compute_invoice_hash</code>, <code>sign_invoice</code> and <code>verify_qr</code>. It is not on Maven Central; build it or use <code>ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0</code>.</p>
+<h3>Which QR layout should I use, STANDARD or SDK_3_0_8?</h3>
+<p>Use <code>QrLayout.STANDARD</code> (the default) for real submissions; the ZATCA sandbox accepts it. <code>SDK_3_0_8</code> exists only to check output with the offline SDK 3.0.8 validator, and the API rejects it.</p>
+<h3>How does this compare to ZATCA&#x27;s official SDK?</h3>
+<p>The official SDK is a Java CLI distributed through ZATCA's portal. This library is independent and not a replacement; use the official SDK to confirm conformance.</p>
+<h2>Licence</h2>
+<p>Apache-2.0. Unofficial: validate everything with ZATCA's official SDK before relying on it.</p>
+</main>
+</body>
+</html>

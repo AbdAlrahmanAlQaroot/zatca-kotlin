@@ -1,0 +1,22 @@
+# zatca-kotlin
+
+> Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial, written from the public specifications; validate everything with ZATCA's official SDK before relying on it. Early release 0.2.0 on Maven Central (io.github.abdalrahmanalqaroot:zatca-kotlin). Also ships an MCP server and REST API (zatca-kotlin-mcp). License: Apache-2.0.
+
+## Docs
+
+- [Installation (Gradle, Maven)](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#installation): coordinates for the library and the Spring Boot starter
+- [What works now](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#what-works-now): QR, invoice hash, signing, CSR, QR verifier, Fatoora client; what is not implemented
+- [Kotlin example](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#kotlin-example): sign an invoice and report it to the sandbox
+- [Spring Boot example](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#spring-boot-example): starter configuration and beans
+- [MCP server and REST API](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#mcp-server-and-rest-api): stdio, Streamable HTTP and REST modes, tools and endpoints
+- [Verify a QR code](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#verify-a-qr-code): QrVerifier.verifyQr
+- [Validation status](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#validation-status): what was checked against ZATCA SDK 3.0.8 and the sandbox
+- [Relationship to the official SDK](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#relationship-to-the-official-sdk)
+- [FAQ](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/README.md#faq)
+
+## Optional
+
+- [MCP server module](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/zatca-kotlin-mcp): runnable app for Claude Code, Claude Desktop, Cursor and other MCP clients
+- [Spring Boot starter module](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/zatca-kotlin-spring-boot-starter)
+- [server.json](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/server.json): MCP registry metadata
+- [License](https://github.com/AbdAlrahmanAlQaroot/zatca-kotlin/blob/main/LICENSE)
