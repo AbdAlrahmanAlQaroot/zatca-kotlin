@@ -254,6 +254,28 @@ ZATCA publishes its own SDK (a Java CLI distributed through its portal). This li
 
 JDK 21: `./gradlew build`
 
+## FAQ
+
+Search terms: الفوترة الإلكترونية فاتورة
+
+### Is there a Kotlin library for ZATCA Phase 2 e-invoicing?
+Yes. `zatca-kotlin` covers invoice hash, XAdES signing, QR, CSR and a Fatoora API client, published on Maven Central as `io.github.abdalrahmanalqaroot:zatca-kotlin:0.2.0`. It is unofficial and early (0.2.0), so validate with ZATCA's official SDK (see Validation status).
+
+### How do I sign a ZATCA invoice and report it in Kotlin?
+Call `InvoiceSigner.sign(invoiceXml, key, certificate)`, then `FatooraClient(Environment.SANDBOX).reportInvoice(credentials, InvoiceSubmission(...))`. See the Kotlin example.
+
+### How do I use it from Java or Spring Boot?
+Add `zatca-kotlin-spring-boot-starter` (Spring Boot 4.2.0) and set the `zatca.*` properties in `application.yml`; it provides `FatooraClient` and `ZatcaInvoiceSigner` beans. The README examples are Kotlin; it is a JVM library, and non-JVM stacks can use the REST API instead.
+
+### Can an AI assistant call it through MCP?
+Yes. `zatca-kotlin-mcp` is an MCP server (stdio or Streamable HTTP at `/mcp`) for Claude Code, Claude Desktop, Cursor and other MCP clients, with tools such as `compute_invoice_hash`, `sign_invoice` and `verify_qr`. It is not on Maven Central; build it or use `ghcr.io/abdalrahmanalqaroot/zatca-kotlin-mcp:0.2.0`.
+
+### Which QR layout should I use, STANDARD or SDK_3_0_8?
+Use `QrLayout.STANDARD` (the default) for real submissions; the ZATCA sandbox accepts it. `SDK_3_0_8` exists only to check output with the offline SDK 3.0.8 validator, and the API rejects it.
+
+### How does this compare to ZATCA's official SDK?
+The official SDK is a Java CLI distributed through ZATCA's portal. This library is independent and not a replacement; use the official SDK to confirm conformance.
+
 ## Licence
 
 Apache-2.0.
