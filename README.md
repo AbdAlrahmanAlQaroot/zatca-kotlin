@@ -2,6 +2,7 @@
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.abdalrahmanalqaroot/zatca-kotlin)](https://central.sonatype.com/artifact/io.github.abdalrahmanalqaroot/zatca-kotlin)
 [![M8ven Score](https://m8ven.ai/badge/mcp/abdalrahmanalqaroot-zatca-kotlin-cqf9tm?v=9b1e2a890547145b2f8fd7452c2f5c22)](https://m8ven.ai/mcp/abdalrahmanalqaroot-zatca-kotlin-cqf9tm?s=readme)
+[![mcprush](https://mcprush.com/badge/zatca-kotlin-mcp/compact.svg)](https://mcprush.com/to/zatca-kotlin-mcp?ref=badge)
 
 Kotlin/JVM library for ZATCA (Saudi Arabia) Phase 2 e-invoicing: invoice hash, XAdES signing, QR, CSR and a Fatoora API client, plus a Spring Boot starter. For JVM teams building Fatoora integrations. Unofficial: written from the public specifications. Validate everything with ZATCA's official SDK before relying on it.
 
